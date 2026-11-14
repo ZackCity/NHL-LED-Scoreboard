@@ -355,6 +355,6 @@ def main():
         print(f'Polling every: {poll_rate} seconds')
         print(f'Current Time: {datetime.strftime(datetime.now(),"%I:%M:%S")}')
         time.sleep(poll_rate)
-        schedule_refresh = get_schedule_refresh(display_data)
+        schedule_refresh = get_schedule_refresh(display_state, display_data)
 if __name__ == '__main__':
     main()
