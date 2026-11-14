@@ -327,12 +327,12 @@ def get_bos_score(live_data, display_state):
         return live_data["home_team_score"]
     else:
         return live_data["away_team_score"]
-def goal_horn(live_score, bos_score):
+def play_goal_horn(live_score, bos_score):
     if live_score is None:
         return None
     print(f"current score: {live_score}, previous score: {bos_score}")
     current_score = live_score
-    if bos_score is not None and current_score > bos_score:
+    if bos_score is not None and int(current_score) > int(bos_score):
         print("Bruins Goal")
         subprocess.Popen(["pw-play", str(base_dir / "BOS_Goal_Horn.mp3")], env={**os.environ,"XDG_RUNTIME_DIR": "/run/user/1000"})
     return current_score
@@ -350,7 +350,7 @@ def main():
         poll_rate = get_poll_rate(display_state, weekly_schedule)
         display(display_state, display_data)
         live_score = get_bos_score(display_data, display_state)
-        bos_score = goal_horn(live_score, bos_score)
+        bos_score = play_goal_horn(live_score, bos_score)
         print(f'Displaying: {display_state} state')
         print(f'Polling every: {poll_rate} seconds')
         print(f'Current Time: {datetime.strftime(datetime.now(),"%I:%M:%S")}')
