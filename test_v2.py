@@ -214,8 +214,8 @@ def display(display_state, display_data):
             fill=font_fill,
             anchor="mm"
         )
-        image.paste(away_logo,(20 - away_logo.width // 2,15),away_logo)
-        image.paste(home_logo,(108 - home_logo.width // 2,15),home_logo)
+        image.paste(away_logo,(20 - away_logo.width // 2,32 - away_logo.height // 2),away_logo)
+        image.paste(home_logo,(108 - home_logo.width // 2,32 - home_logo.height // 2),home_logo)
         image.save(base_dir / "scoreboard.png")
         matrix.SetImage(image.convert("RGB"))
     elif display_state == "PRE":
@@ -312,6 +312,7 @@ def display(display_state, display_data):
         image.paste(home_logo,(108 - home_logo.width // 2,15),home_logo)
         image.save(base_dir / "scoreboard.png")
         matrix.SetImage(image.convert("RGB"))
+
 def get_bos_score(live_data, display_state):
     if display_state != "LIVE":
         return None
