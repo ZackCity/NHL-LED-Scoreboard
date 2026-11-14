@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import os
 import time
 import subprocess
 from pathlib import Path
@@ -33,6 +34,11 @@ options.disable_hardware_pulsing = True
 options.drop_privileges = False
 matrix = RGBMatrix(options=options)
 
+def get_schedule_refresh(display_state, display_data):
+    if display_state == "LIVE":
+        return display_data['gameState'] not in ["LIVE","CRIT"]
+    else:
+        return True
 def get_display_state(game_state):
     display_lookup = {
         "FUT":"OFF",
@@ -60,7 +66,8 @@ def get_display_data(weekly_schedule, display_state, game_id):
             "away_team_score":str(play_by_play['awayTeam']['score']),
             "home_team_score":str(play_by_play['homeTeam']['score']),
             "period": period_switcher.get(play_by_play['periodDescriptor']['number']),
-            "game_clock":play_by_play['clock']['timeRemaining']
+            "game_clock":play_by_play['clock']['timeRemaining'],
+            "game_state":play_by_play['gameState']
         }
         return live_data
     elif display_state in ["OFF","PRE"]:
@@ -332,11 +339,11 @@ def goal_horn(live_score, bos_score):
 
 
 def main():
-    # Used for the goal_horn() function, should find a better way to do this
     bos_score = None
-    # Fetches the first entry in the Bruins weekly schedule
-    weekly_schedule = client.schedule.team_weekly_schedule(team_abbr="BOS",date=date.today().isoformat())[0]
+    schedule_refresh = True
     while True:
+        if schedule_refresh:
+            weekly_schedule = client.schedule.team_weekly_schedule(team_abbr="BOS",date=date.today().isoformat())[0]
         game_id = weekly_schedule.get("id")
         display_state = get_display_state(weekly_schedule.get("gameState"))
         display_data = get_display_data(weekly_schedule, display_state, game_id)
@@ -348,7 +355,6 @@ def main():
         print(f'Polling every: {poll_rate} seconds')
         print(f'Current Time: {datetime.strftime(datetime.now(),"%I:%M:%S")}')
         time.sleep(poll_rate)
-        if poll_rate > 60:
-            weekly_schedule = client.schedule.team_weekly_schedule(team_abbr="BOS",date=date.today().isoformat())[0]
+        schedule_refresh = get_schedule_refresh(display_data)
 if __name__ == '__main__':
     main()
