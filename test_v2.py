@@ -322,7 +322,6 @@ def get_bos_score(live_data, display_state):
 def goal_horn(live_score, bos_score):
     if live_score is None:
         return None
-
     print(f"current score: {live_score}, previous score: {bos_score}")
     current_score = live_score
     if bos_score is not None and current_score > bos_score:
@@ -332,8 +331,10 @@ def goal_horn(live_score, bos_score):
 
 
 def main():
-    weekly_schedule = client.schedule.team_weekly_schedule(team_abbr="BOS",date=date.today().isoformat())[0]
+    # Used for the goal_horn() function, should find a better way to do this
     bos_score = None
+    # Fetches the first entry in the Bruins weekly schedule
+    weekly_schedule = client.schedule.team_weekly_schedule(team_abbr="BOS",date=date.today().isoformat())[0]
     while True:
         game_id = weekly_schedule.get("id")
         display_state = get_display_state(weekly_schedule.get("gameState"))
