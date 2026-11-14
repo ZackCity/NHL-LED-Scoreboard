@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-from nhlpy import NHLClient
-from PIL import Image, ImageDraw, ImageFont
-from datetime import date
-from datetime import datetime, timezone, timedelta
-from zoneinfo import ZoneInfo
+
 import time
-from pathlib import Path
-from rgbmatrix import RGBMatrix, RGBMatrixOptions
 import subprocess
+from pathlib import Path
+from nhlpy import NHLClient
+from zoneinfo import ZoneInfo
+from PIL import Image, ImageDraw, ImageFont
+from rgbmatrix import RGBMatrix, RGBMatrixOptions
+from datetime import date, datetime, timezone, timedelta
 
 client = NHLClient()
 screen_width = 128
 screen_height = 64
-font_name = "/usr/share/fonts/truetype/msttcorefonts/Arial.ttf"
 font_size = 10
+font_name = "/usr/share/fonts/truetype/msttcorefonts/Arial.ttf"
 font_fill = "white"
 base_dir = Path(__file__).resolve().parent
 logo_dir = base_dir / "logo"
@@ -42,9 +42,9 @@ def get_display_state(game_state):
         "FINAL":"POST",
         "OFF":"POST"
     }
-    return display_lookup.get(game_state)
+    return display_lookup['game_state']
 
-def get_display_data(weekly_schedule,display_state,game_id):
+def get_display_data(weekly_schedule, display_state, game_id):
     if display_state == "LIVE":
         play_by_play = client.game_center.play_by_play(game_id=game_id)
         period_switcher = {
@@ -57,8 +57,8 @@ def get_display_data(weekly_schedule,display_state,game_id):
         live_data = {
             "away_team":play_by_play['awayTeam']['abbrev'],
             "home_team":play_by_play['homeTeam']['abbrev'],
-            "away_team_score":play_by_play['awayTeam']['score'],
-            "home_team_score":play_by_play['homeTeam']['score'],
+            "away_team_score":str(play_by_play['awayTeam']['score']),
+            "home_team_score":str(play_by_play['homeTeam']['score']),
             "period": period_switcher.get(play_by_play['periodDescriptor']['number']),
             "game_clock":play_by_play['clock']['timeRemaining']
         }
@@ -74,7 +74,7 @@ def get_display_data(weekly_schedule,display_state,game_id):
             "home_team":weekly_schedule['homeTeam']['abbrev'],
             "game_date":"Today" if datetime.strftime(game_est, "%Y-%m-%d") == datetime.strftime(datetime.now(),"%Y-%m-%d") else game_date,
             "start_time":game_time,
-            "venue":weekly_schedule['venue']
+            "venue":weekly_schedule['venue']['default']
         }
         return off_data
     elif display_state =="POST":
@@ -87,7 +87,6 @@ def get_display_data(weekly_schedule,display_state,game_id):
         }
         return off_data
 
-
 def get_poll_rate(display_state, weekly_schedule):
     game_start = datetime.strptime(weekly_schedule['startTimeUTC'], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     time_now = datetime.now(timezone.utc)
@@ -97,31 +96,33 @@ def get_poll_rate(display_state, weekly_schedule):
                 time_now.date() + timedelta(days=1),
                 datetime.min.time()
         )
-        long_sleep_time = int((next_midnight - time_now).total_seconds())
+        long_sleep_time = min(10800,int((next_midnight - time_now).total_seconds()))
         long_sleep = long_sleep_time > 0
     else:
-        long_sleep_time = int((game_start - time_now).total_seconds() - 3600)
+        long_sleep_time = min(108000,int((game_start - time_now).total_seconds() - 3600))
         long_sleep = long_sleep_time > 0
 
     poll_lookup = {
         "OFF":long_sleep_time if long_sleep else 60,
         "PRE":30,
         "LIVE":5,
-        "POST":60
+        "POST":long_sleep_time if long_sleep else 60
     }
-    return poll_lookup.get(display_state)
+    return poll_lookup[display_state]
 def display(display_state, display_data):
-    #will generate the display? will do that actual displaying?
     image = Image.new("RGB", (screen_width, screen_height), "black")
     draw = ImageDraw.Draw(image)
     font = ImageFont.truetype(font_name, font_size)
-    font_small = ImageFont.truetype(font_name, 7)
+    font_small = ImageFont.truetype(font_name, 8)
+    font_big = ImageFont.truetype(font_name,12)
+
     away_team = display_data.get("away_team")
     home_team = display_data.get("home_team")
     away_logo_path = logo_dir / f"{away_team}.png"
     home_logo_path = logo_dir / f"{home_team}.png"
     away_logo = Image.open(away_logo_path).convert("RGBA")
     home_logo = Image.open(home_logo_path).convert("RGBA")
+
     if display_state in ["LIVE","CRIT"]:
         draw.text(
             (20,5),
@@ -139,14 +140,14 @@ def display(display_state, display_data):
         )
         draw.text(
             (20,50),
-            str(display_data.get("away_team_score")),
+            display_data.get("away_team_score"),
             font=font,
             fill=font_fill,
             anchor="mm"
         )
         draw.text(
             (108,50),
-            str(display_data.get("home_team_score")),
+            display_data.get("home_team_score"),
             font=font,
             fill=font_fill,
             anchor='mm'
@@ -194,7 +195,7 @@ def display(display_state, display_data):
         )
         draw.text(
             (64,58),
-            display_data['venue']['default'],
+            display_data['venue'],
             font=font,
             fill=font_fill,
             anchor="mm"
@@ -241,7 +242,7 @@ def display(display_state, display_data):
         )
         draw.text(
             (64,58),
-            display_data['venue']['default'],
+            display_data['venue'],
             font=font,
             fill=font_fill,
             anchor="mm"
