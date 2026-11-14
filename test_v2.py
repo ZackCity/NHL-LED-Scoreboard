@@ -42,7 +42,7 @@ def get_display_state(game_state):
         "FINAL":"POST",
         "OFF":"POST"
     }
-    return display_lookup['game_state']
+    return display_lookup[game_state]
 
 def get_display_data(weekly_schedule, display_state, game_id):
     if display_state == "LIVE":
@@ -99,7 +99,7 @@ def get_poll_rate(display_state, weekly_schedule):
         long_sleep_time = min(10800,int((next_midnight - time_now).total_seconds()))
         long_sleep = long_sleep_time > 0
     else:
-        long_sleep_time = min(108000,int((game_start - time_now).total_seconds() - 3600))
+        long_sleep_time = min(10800,int((game_start - time_now).total_seconds() - 3600))
         long_sleep = long_sleep_time > 0
 
     poll_lookup = {
