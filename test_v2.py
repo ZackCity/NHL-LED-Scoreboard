@@ -36,7 +36,7 @@ matrix = RGBMatrix(options=options)
 
 def get_schedule_refresh(display_state, display_data):
     if display_state == "LIVE":
-        return display_data['gameState'] not in ["LIVE","CRIT"]
+        return display_data['game_state'] not in ["LIVE","CRIT"]
     else:
         return True
 def get_display_state(game_state):
@@ -46,13 +46,15 @@ def get_display_state(game_state):
         "LIVE":"LIVE",
         "CRIT":"LIVE",
         "FINAL":"POST",
-        "OFF":"POST"
+        "OFF":"POST",
+        "OVER":"POST"
     }
     return display_lookup[game_state]
 
 def get_display_data(weekly_schedule, display_state, game_id):
     if display_state == "LIVE":
         play_by_play = client.game_center.play_by_play(game_id=game_id)
+        print("play_by_play")
         period_switcher = {
             1:'1st Intermission' if play_by_play['clock']['inIntermission'] else '1st Period',
             2:'2nd Intermission' if play_by_play['clock']['inIntermission'] else '2nd Period',
@@ -146,35 +148,35 @@ def display(display_state, display_data):
             anchor="mm"
         )
         draw.text(
-            (20,50),
+            (20,55),
             display_data.get("away_team_score"),
             font=font,
             fill=font_fill,
             anchor="mm"
         )
         draw.text(
-            (108,50),
+            (108,55),
             display_data.get("home_team_score"),
             font=font,
             fill=font_fill,
             anchor='mm'
         )
         draw.text(
-            (64,25),
+            (64,20),
             display_data.get("period"),
             font=font_small,
             fill=font_fill,
             anchor="mm"
         )
         draw.text(
-            (64,35),
+            (64,32),
             display_data.get('game_clock'),
             font=font,
             fill=font_fill,
             anchor="mm"
         )
-        image.paste(away_logo, (20 - away_logo.width // 2,10), away_logo)
-        image.paste(home_logo, (108 - home_logo.width // 2, 10), home_logo)
+        image.paste(away_logo, (20 - away_logo.width // 2,32 - away_logo.height // 2), away_logo)
+        image.paste(home_logo, (108 - home_logo.width // 2, 32 - home_logo.height // 2), home_logo)
         image.save(base_dir / "scoreboard.png")
         matrix.SetImage(image.convert("RGB"))
         print(f'Game Clock: {display_data.get("game_clock")}')
@@ -275,8 +277,8 @@ def display(display_state, display_data):
             fill=font_fill,
             anchor="mm"
         )
-        image.paste(away_logo,(20 - away_logo.width // 2,15),away_logo)
-        image.paste(home_logo,(108 - home_logo.width // 2,15),home_logo)
+        image.paste(away_logo,(20 - away_logo.width // 2,32 - away_logo.height // 2),away_logo)
+        image.paste(home_logo,(108 - home_logo.width // 2,32 - home_logo.height//2),home_logo)
         image.save(base_dir / "scoreboard.png")
         matrix.SetImage(image.convert("RGB"))
     elif display_state == "POST":
@@ -315,8 +317,8 @@ def display(display_state, display_data):
             fill=font_fill,
             anchor='mm'
         )
-        image.paste(away_logo,(20 - away_logo.width // 2,15),away_logo)
-        image.paste(home_logo,(108 - home_logo.width // 2,15),home_logo)
+        image.paste(away_logo,(20 - away_logo.width // 2,32 - away_logo.height // 2),away_logo)
+        image.paste(home_logo,(108 - home_logo.width // 2,32 - home_logo.height // 2),home_logo)
         image.save(base_dir / "scoreboard.png")
         matrix.SetImage(image.convert("RGB"))
 
@@ -342,19 +344,23 @@ def main():
     bos_score = None
     schedule_refresh = True
     while True:
-        if schedule_refresh:
-            weekly_schedule = client.schedule.team_weekly_schedule(team_abbr="BOS",date=date.today().isoformat())[0]
-        game_id = weekly_schedule.get("id")
-        display_state = get_display_state(weekly_schedule.get("gameState"))
-        display_data = get_display_data(weekly_schedule, display_state, game_id)
-        poll_rate = get_poll_rate(display_state, weekly_schedule)
-        display(display_state, display_data)
-        live_score = get_bos_score(display_data, display_state)
-        bos_score = play_goal_horn(live_score, bos_score)
-        print(f'Displaying: {display_state} state')
-        print(f'Polling every: {poll_rate} seconds')
-        print(f'Current Time: {datetime.strftime(datetime.now(),"%I:%M:%S")}')
-        time.sleep(poll_rate)
-        schedule_refresh = get_schedule_refresh(display_state, display_data)
+        try:
+            if schedule_refresh:
+                weekly_schedule = client.schedule.team_weekly_schedule(team_abbr="BOS",date=date.today().isoformat())[0]
+            game_id = weekly_schedule.get("id")
+            display_state = get_display_state(weekly_schedule.get("gameState"))
+            display_data = get_display_data(weekly_schedule, display_state, game_id)
+            poll_rate = get_poll_rate(display_state, weekly_schedule)
+            display(display_state, display_data)
+            live_score = get_bos_score(display_data, display_state)
+            bos_score = play_goal_horn(live_score, bos_score)
+            print(f'Displaying: {display_state} state')
+            print(f'Polling every: {poll_rate} seconds')
+            print(f'Current Time: {datetime.strftime(datetime.now(),"%I:%M:%S")}')
+            time.sleep(poll_rate)
+            schedule_refresh = get_schedule_refresh(display_state, display_data)
+        except Exception as e:
+            print(f"Scoreboard error: {e}")
+            time.sleep(5)
 if __name__ == '__main__':
     main()
