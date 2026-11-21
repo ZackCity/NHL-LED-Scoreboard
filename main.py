@@ -5,7 +5,10 @@ import logging
 import nhl_api
 import rendering
 import display
+from pathlib import Path
 from datetime import date, datetime
+
+base_dir = Path(__file__).resolve().parent
 
 def main():
     bos_score = None
@@ -19,6 +22,7 @@ def main():
             display_data = nhl_api.get_display_data(weekly_schedule, display_state, game_id)
             poll_rate = nhl_api.get_poll_rate(display_state, weekly_schedule)
             frame = rendering.generate(display_state, display_data)
+            frame.save(base_dir / "scoreboard.png")
             display.dispaly_frame(frame)
             live_score = audio.get_bos_score(display_data, display_state)
             bos_score = audio.play_goal_horn(live_score, bos_score)
