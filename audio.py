@@ -1,4 +1,7 @@
 import subprocess
+import os
+
+base_dir = Path(__file__).resolve().parent
 
 def get_bos_score(live_data, display_state):
     if display_state != "LIVE":
