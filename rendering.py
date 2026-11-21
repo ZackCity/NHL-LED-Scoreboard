@@ -1,6 +1,5 @@
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-from rgbmatrix import RGBMatrix, RGBMatrixOptions
 
 screen_width = 128
 screen_height = 64
