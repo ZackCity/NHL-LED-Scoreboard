@@ -27,5 +27,6 @@ def main():
         except Exception as e:
             print(f"Scoreboard error: {e}")
             time.sleep(5)
+            schedule_refresh = True
 if __name__ == '__main__':
     main()
