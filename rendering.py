@@ -10,22 +10,7 @@ font_fill = "white"
 base_dir = Path(__file__).resolve().parent
 logo_dir = base_dir / "logo"
 
-options = RGBMatrixOptions()
-options.rows = 64
-options.cols = 128
-options.chain_length = 1
-options.parallel = 1
-options.row_address_type = 0
-options.led_rgb_sequence = "BGR"
-options.hardware_mapping = "regular"
-options.gpio_slowdown = 4
-options.multiplexing = 0
-options.brightness = 50
-options.disable_hardware_pulsing = True
-options.drop_privileges = False
-matrix = RGBMatrix(options=options)
-
-def display(display_state, display_data):
+def generate(display_state, display_data):
     image = Image.new("RGB", (screen_width, screen_height), "black")
     draw = ImageDraw.Draw(image)
     font = ImageFont.truetype(font_name, font_size)
@@ -85,7 +70,7 @@ def display(display_state, display_data):
         image.paste(away_logo, (20 - away_logo.width // 2,32 - away_logo.height // 2), away_logo)
         image.paste(home_logo, (108 - home_logo.width // 2, 32 - home_logo.height // 2), home_logo)
         image.save(base_dir / "scoreboard.png")
-        #matrix.SetImage(image.convert("RGB"))
+        return(image)
         print(f'Game Clock: {display_data.get("game_clock")}')
     elif display_state == "OFF":
         draw.text(
@@ -133,7 +118,7 @@ def display(display_state, display_data):
         image.paste(away_logo,(20 - away_logo.width // 2,32 - away_logo.height // 2),away_logo)
         image.paste(home_logo,(108 - home_logo.width // 2,32 - home_logo.height // 2),home_logo)
         image.save(base_dir / "scoreboard.png")
-        #matrix.SetImage(image.convert("RGB"))
+        return image
     elif display_state == "PRE":
         draw.text(
             (20,10),
@@ -187,7 +172,7 @@ def display(display_state, display_data):
         image.paste(away_logo,(20 - away_logo.width // 2,32 - away_logo.height // 2),away_logo)
         image.paste(home_logo,(108 - home_logo.width // 2,32 - home_logo.height//2),home_logo)
         image.save(base_dir / "scoreboard.png")
-        #matrix.SetImage(image.convert("RGB"))
+        return image
     elif display_state == "POST":
         draw.text(
             (20,10),
@@ -227,4 +212,4 @@ def display(display_state, display_data):
         image.paste(away_logo,(20 - away_logo.width // 2,32 - away_logo.height // 2),away_logo)
         image.paste(home_logo,(108 - home_logo.width // 2,32 - home_logo.height // 2),home_logo)
         image.save(base_dir / "scoreboard.png")
-        #matrix.SetImage(image.convert("RGB"))
+        return image

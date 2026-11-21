@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 import time
 import audio
+import logging
 import nhl_api
 import rendering
+import display
 from datetime import date, datetime
 
 def main():
@@ -16,7 +18,8 @@ def main():
             display_state = nhl_api.get_display_state(weekly_schedule.get("gameState"))
             display_data = nhl_api.get_display_data(weekly_schedule, display_state, game_id)
             poll_rate = nhl_api.get_poll_rate(display_state, weekly_schedule)
-            rendering.display(display_state, display_data)
+            frame = rendering.generate(display_state, display_data)
+            display.dispaly_frame(frame)
             live_score = audio.get_bos_score(display_data, display_state)
             bos_score = audio.play_goal_horn(live_score, bos_score)
             print(f'Displaying: {display_state} state')
@@ -25,7 +28,7 @@ def main():
             time.sleep(poll_rate)
             schedule_refresh = nhl_api.get_schedule_refresh(display_state, display_data)
         except Exception as e:
-            print(f"Scoreboard error: {e}")
+            logging.exception(f"Scoreboard error: {e}")
             time.sleep(5)
             schedule_refresh = True
 if __name__ == '__main__':
