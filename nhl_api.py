@@ -26,7 +26,7 @@ def get_schedule_refresh(display_state, display_data):
 
 def get_display_data(weekly_schedule, display_state, game_id):
     if display_state == "LIVE":
-        boxscore = client.boxscore(game_id=game_id)
+        boxscore = client.game_center.boxscore(game_id=game_id)
         period_switcher = {
             1:'1st Intermission' if boxscore['clock']['inIntermission'] else '1st Period',
             2:'2nd Intermission' if boxscore['clock']['inIntermission'] else '2nd Period',
