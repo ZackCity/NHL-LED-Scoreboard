@@ -1,1 +1,5 @@
 display_test_working.py
+scoreboard.png
+*.pyc
+__pycache__/
+.venv/
