@@ -24,21 +24,11 @@ def generate(display_state, display_data):
     away_logo = Image.open(away_logo_path).convert("RGBA")
     home_logo = Image.open(home_logo_path).convert("RGBA")
 
+    draw.text((20,5), display_data.get("away_team"),font=font,fill=font_fill,anchor="mm")
+    draw.text((108,5), display_data.get("home_team"),font=font,fill=font_fill,anchor="mm")
+    image.paste(away_logo, (20 - away_logo.width // 2,32 - away_logo.height // 2), away_logo)
+    image.paste(home_logo, (108 - home_logo.width // 2, 32 - home_logo.height // 2), home_logo)
     if display_state in ["LIVE","CRIT"]:
-        draw.text(
-            (20,5),
-            display_data.get("away_team"),
-            font=font,
-            fill=font_fill,
-            anchor="mm"
-        )
-        draw.text(
-            (108,5),
-            display_data.get("home_team"),
-            font=font,
-            fill=font_fill,
-            anchor="mm"
-        )
         draw.text(
             (20,55),
             display_data.get("away_team_score"),
@@ -67,29 +57,10 @@ def generate(display_state, display_data):
             fill=font_fill,
             anchor="mm"
         )
-        image.paste(away_logo, (20 - away_logo.width // 2,32 - away_logo.height // 2), away_logo)
-        image.paste(home_logo, (108 - home_logo.width // 2, 32 - home_logo.height // 2), home_logo)
-        image.save(base_dir / "scoreboard.png")
-        return(image)
-        print(f'Game Clock: {display_data.get("game_clock")}')
     elif display_state == "OFF":
-        draw.text(
-            (20,10),
-            display_data.get("away_team"),
-            font=font,
-            fill=font_fill,
-            anchor="mm"
-        )
         draw.text(
             (64,35),
             "VS",
-            font=font,
-            fill=font_fill,
-            anchor="mm"
-        )
-        draw.text(
-            (108,10),
-            display_data.get("home_team"),
             font=font,
             fill=font_fill,
             anchor="mm"
@@ -115,28 +86,10 @@ def generate(display_state, display_data):
             fill=font_fill,
             anchor="mm"
         )
-        image.paste(away_logo,(20 - away_logo.width // 2,32 - away_logo.height // 2),away_logo)
-        image.paste(home_logo,(108 - home_logo.width // 2,32 - home_logo.height // 2),home_logo)
-        image.save(base_dir / "scoreboard.png")
-        return image
     elif display_state == "PRE":
-        draw.text(
-            (20,10),
-            display_data.get("away_team"),
-            font=font,
-            fill=font_fill,
-            anchor="mm"
-        )
         draw.text(
             (64,35),
             "VS",
-            font=font,
-            fill=font_fill,
-            anchor="mm"
-        )
-        draw.text(
-            (108,10),
-            display_data.get("home_team"),
             font=font,
             fill=font_fill,
             anchor="mm"
@@ -149,7 +102,7 @@ def generate(display_state, display_data):
             anchor="mm"
         )
         draw.text(
-            (64,8),
+            (64,5),
             "Starting",
             font=font_small,
             fill=font_fill,
@@ -169,25 +122,7 @@ def generate(display_state, display_data):
             fill=font_fill,
             anchor="mm"
         )
-        image.paste(away_logo,(20 - away_logo.width // 2,32 - away_logo.height // 2),away_logo)
-        image.paste(home_logo,(108 - home_logo.width // 2,32 - home_logo.height//2),home_logo)
-        image.save(base_dir / "scoreboard.png")
-        return image
     elif display_state == "POST":
-        draw.text(
-            (20,10),
-            display_data.get("away_team"),
-            font=font,
-            fill=font_fill,
-            anchor="mm"
-        )
-        draw.text(
-            (108,10),
-            display_data.get("home_team"),
-            font=font,
-            fill=font_fill,
-            anchor="mm"
-        )
         draw.text(
             (64,25),
             "Final Score",
@@ -209,7 +144,4 @@ def generate(display_state, display_data):
             fill=font_fill,
             anchor='mm'
         )
-        image.paste(away_logo,(20 - away_logo.width // 2,32 - away_logo.height // 2),away_logo)
-        image.paste(home_logo,(108 - home_logo.width // 2,32 - home_logo.height // 2),home_logo)
-        image.save(base_dir / "scoreboard.png")
-        return image
+    return image
