@@ -26,7 +26,7 @@ def get_schedule_refresh(display_state, display_data):
 
 def get_display_data(weekly_schedule, display_state, game_id):
     if display_state == "LIVE":
-        boxscore = client.game_center.boxscore(game_id=game_id)
+        boxscore = client.game_center.play_by_play(game_id=game_id)
         period_switcher = {
             1:'1st Intermission' if boxscore['clock']['inIntermission'] else '1st Period',
             2:'2nd Intermission' if boxscore['clock']['inIntermission'] else '2nd Period',
@@ -86,7 +86,7 @@ def get_poll_rate(display_state, weekly_schedule):
     poll_lookup = {
         "OFF":long_sleep_time if long_sleep else 60,
         "PRE":30,
-        "LIVE":5,
+        "LIVE":10,
         "POST":long_sleep_time if long_sleep else 60
     }
     return poll_lookup[display_state]

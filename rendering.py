@@ -108,7 +108,7 @@ def generate(display_state, display_data):
             anchor="mm"
         )
         draw.text(
-            (64,14),
+            (64,12),
             "Soon",
             font=font_small,
             fill=font_fill,
